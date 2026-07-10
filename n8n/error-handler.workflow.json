@@ -1,0 +1,62 @@
+{
+  "name": "Lead Qualifier - Error Handler",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "b2222222-0000-4000-8000-000000000001",
+      "name": "Error Trigger",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [240, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const execution = $json.execution || {};\nconst workflow = $json.workflow || {};\n\nreturn [\n  {\n    json: {\n      workflowName: workflow.name || 'unknown workflow',\n      failedNode: execution.lastNodeExecuted || 'unknown node',\n      errorMessage: (execution.error && execution.error.message) || 'Unknown error',\n      executionUrl: execution.url || ''\n    }\n  }\n];"
+      },
+      "id": "b2222222-0000-4000-8000-000000000002",
+      "name": "Format Error",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [460, 300]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "automation-alerts"
+        },
+        "text": "=:rotating_light: *Lead Qualifier workflow failed*\n*Workflow:* {{ $json.workflowName }}\n*Node:* {{ $json.failedNode }}\n*Error:* {{ $json.errorMessage }}\n*Execution:* {{ $json.executionUrl }}",
+        "otherOptions": {}
+      },
+      "id": "b2222222-0000-4000-8000-000000000003",
+      "name": "Notify Automation Alerts",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [680, 300],
+      "credentials": {
+        "slackApi": {
+          "id": "placeholder",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Error Trigger": {
+      "main": [[{ "node": "Format Error", "type": "main", "index": 0 }]]
+    },
+    "Format Error": {
+      "main": [[{ "node": "Notify Automation Alerts", "type": "main", "index": 0 }]]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  }
+}
